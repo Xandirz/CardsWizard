@@ -6,6 +6,7 @@ public class Card : MonoBehaviour
 {
     [Header("Runtime")]
     [SerializeField] private CardType type;
+    [SerializeField] private bool useNativeSize = true;
 
     private Image image;
     private CardBehaviour behaviour;
@@ -31,7 +32,12 @@ public class Card : MonoBehaviour
         {
             CardType.Punch    => gameObject.AddComponent<PunchCard>(),
             CardType.Fireball => gameObject.AddComponent<FireballCard>(),
-            _ => null
+            CardType.Dagger => gameObject.AddComponent<DaggerCard>(),
+            CardType.Plains => gameObject.AddComponent<PlainsCard>(),
+            CardType.Medical => gameObject.AddComponent<MedicalCard>(),
+            CardType.TwoHearts => gameObject.AddComponent<TwoHeartsCard>(),
+            CardType.Fool => gameObject.AddComponent<FoolCard>(),
+            _ => null   
         };
 
         if (behaviour == null)
@@ -50,8 +56,16 @@ public class Card : MonoBehaviour
         }
         image.sprite = sprite;
 
-        // Чтобы UI корректно подстроился под спрайт
-        image.SetNativeSize();
+        if (useNativeSize)
+        {
+            image.SetNativeSize();
+
+        }
+
+    }
+    public void DisableNativeSize()
+    {
+        useNativeSize = false;
     }
 
     /// <summary>Разыграть карту</summary>

@@ -3,6 +3,7 @@
 public class FireballCard : CardBehaviour
 {
     private const string SpritePath = "Sprites/Cards/fireballCard";
+    private int damage = 3;
 
     public override Sprite GetSprite()
     {
@@ -11,7 +12,12 @@ public class FireballCard : CardBehaviour
 
     public override void OnPlay()
     {
-        Debug.Log("FireballCard: deal 3 AoE damage");
-        // логика огненного шара
+        Debug.Log("FireballCard: deal 3 damage");
+
+        var tm = TurnManager.Instance;
+        var enemy = tm != null ? tm.Enemy : FindObjectOfType<Enemy>();
+        if (enemy != null)
+            enemy.TakeDamage(damage);
     }
+
 }

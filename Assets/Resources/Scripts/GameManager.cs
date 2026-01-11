@@ -2,28 +2,59 @@ using UnityEngine;
 
 public class GameManager : MonoBehaviour
 {
+    [Header("Refs")]
+    [SerializeField] private Player player;
+    [SerializeField] private Transform handContent;
+
+    [Header("Cards")]
     [SerializeField] private GameObject cardPrefab;
-    [SerializeField] private Transform content;
     [SerializeField] private CardType[] possibleTypes;
+
+    [Header("Draw settings")]
+    [SerializeField] private int drawManaCost = 1;
 
     private void Update()
     {
         if (Input.GetKeyDown(KeyCode.G))
-            SpawnRandomCard();
+        {
+            DrawCard();
+        }
     }
 
-    private void SpawnRandomCard()
+    public void DrawCard(bool ignoreManaCost = false)
     {
-        var go = Instantiate(cardPrefab, content);
-        var card = go.GetComponent<Card>();
-
-        if (card == null)
+        if (!ignoreManaCost)
         {
-            Debug.LogError("Card prefab must have Card component");
-            return;
+            if (!player.SpendMana(drawManaCost))
+                return;
         }
+
+        SpawnCard();
+    }
+
+    private void SpawnCard()
+    {
+        var go = Instantiate(cardPrefab, handContent);
+        var card = go.GetComponent<Card>();
 
         var randomType = possibleTypes[Random.Range(0, possibleTypes.Length)];
         card.Init(randomType);
+    }
+
+    public void DrawCard()
+    {
+        if (player == null || cardPrefab == null || handContent == null)
+            return;
+
+        // 1️⃣ проверяем ход игрока
+        if (TurnManager.Instance != null && !TurnManager.Instance.IsPlayerTurn)
+            return;
+
+        // 2️⃣ проверяем и тратим ману
+        if (!player.SpendMana(drawManaCost))
+            return;
+
+        // 3️⃣ создаём карту
+        SpawnCard();
     }
 }
